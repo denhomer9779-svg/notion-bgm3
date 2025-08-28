@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>背景音樂播放器</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: transparent;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .volume-control {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .volume-icon {
+            font-size: 1.5rem;
+            color: #FF7E67;
+        }
+        
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 150px;
+            height: 5px;
+            background: #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #FF7E67;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #FF7E67;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .status {
+            display: none;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: #777;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="volume-control">
+        <div class="volume-icon">🔊</div>
+        <input type="range" id="volume" min="0" max="1" step="0.1" value="0.7">
+    </div>
+    
+    <div class="status" id="status">音樂播放中...</div>
+
+    <audio id="backgroundMusic">
+        <source src="https://www.dropbox.com/scl/fi/70n7j9t0d14ch0fqfx6e1/.m4a?rlkey=6g9vnrtzzwls0bav2m6r8iwfb&st=77tix2e7&dl=1" type="audio/mp4">
+        您的瀏覽器不支持音頻元素。
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const audio = document.getElementById('backgroundMusic');
+            const volumeControl = document.getElementById('volume');
+            const status = document.getElementById('status');
+            
+            // 設置音量
+            audio.volume = volumeControl.value;
+            
+            // 音量控制
+            volumeControl.addEventListener('input', function() {
+                audio.volume = volumeControl.value;
+            });
+            
+            // 播放一次後停止
+            audio.addEventListener('timeupdate', function() {
+                if (audio.currentTime >= audio.duration - 0.5) {
+                    audio.pause();
+                    audio.currentTime = 0;
+                    status.textContent = "音樂已播放完畢";
+                    setTimeout(() => {
+                        status.style.display = 'none';
+                    }, 2000);
+                }
+            });
+            
+            // 嘗試自動播放
+            const tryAutoPlay = () => {
+                audio.play()
+                    .then(() => {
+                        status.textContent = "音樂播放中...";
+                        status.style.display = 'block';
+                        setTimeout(() => {
+                            status.style.display = 'none';
+                        }, 2000);
+                    })
+                    .catch(error => {
+                        console.log("自動播放被阻止:", error);
+                    });
+            };
+            
+            // 頁面載入後嘗試自動播放
+            setTimeout(tryAutoPlay, 1000);
+        });
+    </script>
+</body>
+</html>
